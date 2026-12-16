@@ -71,9 +71,12 @@ function getConfigureArgs(major: number, targetPlatform: string, targetArch: str
   // bundled npm package manager
   args.push('--without-npm');
 
-  // Small ICU
-  if (hostPlatform !== 'win' || major < 24) {
-    args.push('--with-intl=small-icu');
+  // Full ICU
+  args.push('--with-intl=full-icu');
+
+  // Node.js source archives ship full ICU data only since v13
+  if (major <= 12) {
+    args.push('--download=all');
   }
 
   // Workaround for nodejs/node#39313
@@ -214,13 +217,6 @@ async function compileOnWindows(
   // Link Time Code Generation
   if (major >= 12) {
     args.push('ltcg');
-  }
-
-  // Node24 builds on Windows crash with small-icu at icudat codegen
-  // workaround for now is to enable full-icu
-  // TODO check with newer node/tooling/gh-image versions
-  if (major >= 24) {
-    args.push('full-icu');
   }
 
   await spawn('cmd', args, {

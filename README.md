@@ -120,9 +120,9 @@ For example:
 
 `yarn start --node-range node18 --arch x64 --output dist`
 
-## Small ICU
+## Full ICU
 
-Node.js binaries built by this project use the `small-icu` option to reduce the size of the binary. If you need a Node.js binary with full ICU support, you can build it yourself by setting the `--with-intl=full-icu` option. Small ICU is sufficient for most use cases, and it reduces the binary size by about 30 MB.
+Node.js binaries built by this project use the `full-icu` option, so all locales are supported out of the box. If you need a smaller binary (by about 30 MB) and English locale data is enough, you can build it yourself with the `--with-intl=small-icu` option in `lib/build.ts`.
 
 ## Environment
 
