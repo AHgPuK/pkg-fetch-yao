@@ -28,6 +28,9 @@ jobs:
         runs-on: ${{ matrix.os }}
         steps:
             - uses: actions/checkout@v6
+              with:
+                # latest main, so that shas merged during a long build are kept
+                ref: main
 
             - name: Use Node.js ${{ matrix.node-version }}
               uses: actions/setup-node@v6

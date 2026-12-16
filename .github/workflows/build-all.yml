@@ -3,6 +3,11 @@ name: Build All Latest Assets
 on:
   workflow_dispatch:
     inputs:
+      platform:
+        description: 'Platform to build'
+        default: all
+        type: choice
+        options: [all, windows, linux, linuxstatic, alpine, macos]
       newRelease:
         description: 'Upload assets to new draft release?'
         default: false
@@ -10,17 +15,24 @@ on:
 
 jobs:
   build-alpine:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'alpine' }}
     uses: ./.github/workflows/build-alpine.yml
   build-linux:
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'linux' }}
     uses: ./.github/workflows/build-linux.yml
   build-linuxstatic:
-   uses: ./.github/workflows/build-linuxstatic.yml
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'linuxstatic' }}
+    uses: ./.github/workflows/build-linuxstatic.yml
   build-macos:
-   uses: ./.github/workflows/build-macos.yml
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'macos' }}
+    uses: ./.github/workflows/build-macos.yml
   build-windows:
-   uses: ./.github/workflows/build-windows.yml
+    if: ${{ inputs.platform == 'all' || inputs.platform == 'windows' }}
+    uses: ./.github/workflows/build-windows.yml
 
   collect-artifacts:
+    # platforms that were not selected are skipped, that is not a failure
+    if: ${{ !failure() && !cancelled() }}
     permissions:
       contents: write
       actions: write
@@ -211,6 +223,10 @@ jobs:
 
   update-expected-shas:
     needs: collect-artifacts
+    if: ${{ !cancelled() && needs.collect-artifacts.result == 'success' }}
+    permissions:
+      contents: write
+      pull-requests: write
     uses: ./.github/workflows/update-expected.yml
     with:
       shas: ${{ needs.collect-artifacts.outputs.shas }}
