@@ -33,6 +33,8 @@ ARG PKG_FETCH_OPTION_n
 
 RUN yarn install --ignore-engines
 
+RUN yarn compile
+
 RUN source /opt/rh/gcc-toolset-13/enable && \
     yarn start --node-range $PKG_FETCH_OPTION_n --output dist
 

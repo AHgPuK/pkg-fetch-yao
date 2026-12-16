@@ -38,6 +38,8 @@ COPY . ./
 
 RUN yarn install --ignore-engines
 
+RUN yarn compile
+
 ARG PKG_FETCH_OPTION_a
 ARG PKG_FETCH_OPTION_n
 

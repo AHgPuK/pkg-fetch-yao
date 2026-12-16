@@ -44,13 +44,15 @@ jobs:
                 tmp_file="/tmp/new-shas-${GITHUB_RUN_ID}.txt"
                 echo "${{ inputs.shas }}" > "$tmp_file"
                 # Build and run the TypeScript script
-                yarn build
+                yarn compile
                 node lib-es5/parse-update-shas.js "$tmp_file"
                 # Clean up the temporary file
                 rm "$tmp_file"
             - name: Update expected shas
               run: |
                 yarn updateExpected
+                # keep the committed lib-es5 in sync with lib
+                yarn compile
             
             - name: Create Pull Request
               uses: peter-evans/create-pull-request@v8
