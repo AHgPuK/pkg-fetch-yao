@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/@yao-pkg/pkg-fetch)](https://www.npmjs.com/package/@yao-pkg/pkg-fetch)
 [![license](https://img.shields.io/npm/l/@yao-pkg/pkg-fetch)](https://github.com/yao-pkg/pkg-fetch/blob/main/LICENSE)
 
-A utility to fetch or build patched Node binaries used by [pkg](https://github.com/yao-pkg/pkg) to generate executables. This repo hosts prebuilt binaries in [Releases](https://github.com/yao-pkg/pkg-fetch/releases).
+A utility to fetch or build patched Node binaries used by [pkg](https://github.com/yao-pkg/pkg) to generate executables. This repo hosts prebuilt binaries in [Releases](https://github.com/AHgPuK/pkg-fetch-yao/releases).
 
 ## Binary Compatibility
 

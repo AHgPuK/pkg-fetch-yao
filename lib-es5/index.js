@@ -42,7 +42,7 @@ const utils_1 = require("./utils");
 const patches_json_1 = __importDefault(require("../patches/patches.json"));
 const package_json_1 = require("../package.json");
 async function download({ tag, name }, local) {
-    const url = `https://github.com/yao-pkg/pkg-fetch/releases/download/${tag}/${name}`;
+    const url = `https://github.com/AHgPuK/pkg-fetch-yao/releases/download/${tag}/${name}`;
     try {
         await (0, utils_1.downloadUrl)(url, local);
         await (0, utils_1.plusx)(local);
