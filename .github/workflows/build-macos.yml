@@ -7,13 +7,6 @@ on:
 jobs:
   macos-x64:
     runs-on: macos-15-intel
-    env:
-      # ccache: rewrite absolute paths under the workspace to relative ones so
-      # cached objects stay valid across runs, and key the compiler by content.
-      CCACHE_BASEDIR: ${{ github.workspace }}
-      CCACHE_COMPILERCHECK: content
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 2G
 
     strategy:
       fail-fast: false
@@ -22,15 +15,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-
-      - name: Restore ccache
-        uses: actions/cache@v4
-        with:
-          path: .ccache
-          key: ccache-macos-x64-node${{ matrix.target-node }}-${{ hashFiles('patches/**', 'lib/build.ts', 'lib/apply-patches.ts', 'package.json', 'yarn.lock') }}
-          restore-keys: |
-            ccache-macos-x64-node${{ matrix.target-node }}-
-            ccache-macos-x64-
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -48,15 +32,15 @@ jobs:
         run: |
           pip install setuptools
 
-      # ccache speeds up rebuilds; GNU make v4 fixes `make -j N`
+      # GNU make v4 fixes `make -j N`
       # (https://github.com/nodejs/node/issues/53176#issuecomment-2134740862)
-      - name: Install build tools (ccache, GNU make)
-        run: brew install ccache make
+      # No ccache here: Homebrew has no Intel bottle for it anymore, and building
+      # it from source takes longer than the 6h job limit.
+      - name: Install build tools (GNU make)
+        run: brew install make
 
       - name: Put build tools first in PATH
-        run: |
-          echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix)/opt/ccache/libexec" >> "$GITHUB_PATH"
+        run: echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
 
       # Remove unneeded stuff to free up build space (from Node https://github.com/nodejs/build/issues/3878)
       - name: Cleanup before build
@@ -69,18 +53,12 @@ jobs:
 
       - run: yarn start --node-range node${{ matrix.target-node }} --arch x64 --output dist
         env:
-          # bare command names so they resolve to the ccache shims placed first in PATH
           CC: clang
           CXX: clang++
           CC_host: clang
           CXX_host: clang++
           MAKE_JOB_COUNT: 4 # prevent to run out of memory
-          # build under the workspace (= CCACHE_BASEDIR) so ccache paths stay stable across runs
           PKG_BUILD_PATH: ${{ github.workspace }}/.pkg-build
-
-      - name: Show ccache stats
-        if: always()
-        run: ccache --show-stats || true
 
       - name: Check if binary is compiled, skip if download only
         id: check_file
