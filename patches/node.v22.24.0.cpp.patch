@@ -11,6 +11,18 @@ index 704eacfc18..ce83204875 100644
              }],
            ],
          },
+diff --git node/configure.py node/configure.py
+--- node/configure.py
++++ node/configure.py
+@@ -2167,7 +2167,7 @@
+   if flavor == 'win':
+     icu_config['variables']['icu_asm_ext'] = 'obj'
+     icu_config['variables']['icu_asm_opts'] = [ '-o ' ]
+-  elif with_intl == 'small-icu' or options.cross_compiling:
++  elif with_intl == 'small-icu' or (options.cross_compiling and flavor != 'linux'):
+     icu_config['variables']['icu_asm_ext'] = 'c'
+     icu_config['variables']['icu_asm_opts'] = []
+   elif flavor == 'mac':
 diff --git node/deps/ngtcp2/nghttp3/lib/nghttp3_ringbuf.c node/deps/ngtcp2/nghttp3/lib/nghttp3_ringbuf.c
 index 7d3ab39bf8..67a48dee53 100644
 --- node/deps/ngtcp2/nghttp3/lib/nghttp3_ringbuf.c
